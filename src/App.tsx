@@ -1,8 +1,8 @@
-import React, { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { toBlobURL, fetchFile } from '@ffmpeg/util';
 import { useDropzone } from 'react-dropzone';
-import { Upload, Download, Play, Pause, Settings, FileVideo, Image, Archive } from 'lucide-react';
+import { Download, Play, Pause, Settings, FileVideo, Image, Archive } from 'lucide-react';
 import JSZip from 'jszip';
 
 interface ProcessedFile {
@@ -142,11 +142,11 @@ function App() {
             // Get dimensions from first frame
             if (!firstFrameDimensions && processedFilesData.length === 0) {
               try {
-                const img = new Image();
-                await new Promise((resolve, reject) => {
+                const img = document.createElement('img');
+                await new Promise<void>((resolve, reject) => {
                   img.onload = () => {
                     firstFrameDimensions = { width: img.width, height: img.height };
-                    resolve(null);
+                    resolve();
                   };
                   img.onerror = reject;
                   img.src = webpUrl;
@@ -186,7 +186,7 @@ function App() {
         setProgress(Math.round((processedCount / frameFiles.length) * 100));
         
         // Small delay to allow UI updates and prevent blocking
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise<void>(resolve => setTimeout(resolve, 100));
       }
       
       // Create metadata
@@ -338,26 +338,34 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      <div className="container mx-auto px-4 py-8">
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 mb-2">
-            Sprites - Video Frame Processor
+    <div className="min-h-screen bg-black relative overflow-hidden">
+      {/* Background Gradients */}
+      <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-blue-900/20 to-black" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-gradient-to-br from-[#6652ff]/30 to-transparent rounded-full blur-3xl" />
+      <div className="absolute bottom-0 right-0 w-[600px] h-[600px] bg-gradient-to-tl from-purple-600/20 to-transparent rounded-full blur-3xl" />
+      
+      <div className="relative z-10 container mx-auto px-4 py-8">
+        <div className="text-center mb-12">
+          <h1 className="text-5xl font-medium text-white mb-4 tracking-tight">
+            Sprites
           </h1>
-          <p className="text-gray-600">
+          <p className="text-xl text-white/80 mb-2">
+            Video Frame Processor
+          </p>
+          <p className="text-lg text-[#6652ff] font-medium">
             Convert videos to optimized WebP frame sequences in your browser
           </p>
         </div>
 
         {/* Settings Panel */}
-        <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-          <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
-            <Settings className="mr-2" size={20} />
+        <div className="backdrop-blur-md bg-black/40 border border-white/10 rounded-[24px] p-6 mb-6 shadow-xl">
+          <h2 className="text-xl font-medium text-white mb-4 flex items-center">
+            <Settings className="mr-2 text-[#6652ff]" size={20} />
             Processing Settings
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-white/80 mb-3">
                 WebP Quality (1-100)
               </label>
               <input
@@ -366,13 +374,13 @@ function App() {
                 max="100"
                 value={settings.webpQuality}
                 onChange={(e) => setSettings(prev => ({ ...prev, webpQuality: parseInt(e.target.value) }))}
-                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                className="w-full h-2 bg-white/20 rounded-lg appearance-none cursor-pointer slider"
                 disabled={isProcessing}
               />
-              <span className="text-sm text-gray-500">{settings.webpQuality}%</span>
+              <span className="text-sm text-[#6652ff] font-medium">{settings.webpQuality}%</span>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-white/80 mb-3">
                 Scale (1-100)
               </label>
               <input
@@ -381,10 +389,10 @@ function App() {
                 max="100"
                 value={settings.scale}
                 onChange={(e) => setSettings(prev => ({ ...prev, scale: parseInt(e.target.value) }))}
-                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                className="w-full h-2 bg-white/20 rounded-lg appearance-none cursor-pointer slider"
                 disabled={isProcessing}
               />
-              <span className="text-sm text-gray-500">{settings.scale}%</span>
+              <span className="text-sm text-[#6652ff] font-medium">{settings.scale}%</span>
             </div>
           </div>
         </div>
@@ -392,22 +400,22 @@ function App() {
         {/* Upload Area */}
         <div
           {...getRootProps()}
-          className={`border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-colors ${
+          className={`border-2 border-dashed rounded-[24px] p-12 text-center cursor-pointer transition-all duration-300 backdrop-blur-md ${
             isDragActive
-              ? 'border-blue-500 bg-blue-50'
-              : 'border-gray-300 bg-white hover:border-gray-400'
+              ? 'border-[#6652ff] bg-[#6652ff]/10'
+              : 'border-white/20 bg-black/20 hover:border-[#6652ff]/50 hover:bg-black/30'
           } ${isProcessing ? 'cursor-not-allowed opacity-50' : ''}`}
         >
           <input {...getInputProps()} />
-          <FileVideo className="mx-auto mb-4 text-gray-400" size={48} />
+          <FileVideo className="mx-auto mb-4 text-[#6652ff]" size={48} />
           {isDragActive ? (
-            <p className="text-blue-600 text-lg">Drop your video here...</p>
+            <p className="text-[#6652ff] text-lg font-medium">Drop your video here...</p>
           ) : (
             <div>
-              <p className="text-gray-600 text-lg mb-2">
+              <p className="text-white text-lg mb-2 font-medium">
                 {isProcessing ? 'Processing video...' : 'Drag & drop a video file here, or click to select'}
               </p>
-              <p className="text-gray-500 text-sm">
+              <p className="text-white/60 text-sm">
                 Supports MP4, MOV, AVI, MKV, WebM
               </p>
             </div>
@@ -416,24 +424,24 @@ function App() {
 
         {/* Progress */}
         {(isProcessing || progressMessage) && (
-          <div className="bg-white rounded-lg shadow-md p-6 mt-6">
+          <div className="backdrop-blur-md bg-black/40 border border-white/10 rounded-[24px] p-6 mt-6 shadow-xl">
             <div className="flex items-center mb-4">
               {isProcessing ? (
-                <Play className="mr-2 text-blue-500" size={20} />
+                <Play className="mr-2 text-[#6652ff]" size={20} />
               ) : (
-                <Pause className="mr-2 text-green-500" size={20} />
+                <Pause className="mr-2 text-green-400" size={20} />
               )}
-              <h3 className="text-lg font-semibold text-gray-800">Processing Status</h3>
+              <h3 className="text-lg font-medium text-white">Processing Status</h3>
             </div>
             <div className="mb-2">
-              <div className="flex justify-between items-center mb-1">
-                <span className="text-sm text-gray-600">{progressMessage}</span>
-                {isProcessing && <span className="text-sm text-gray-600">{progress}%</span>}
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-sm text-white/80">{progressMessage}</span>
+                {isProcessing && <span className="text-sm text-[#6652ff] font-medium">{progress}%</span>}
               </div>
               {isProcessing && (
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-white/20 rounded-full h-2">
                   <div
-                    className="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                    className="bg-gradient-to-r from-[#6652ff] to-purple-500 h-2 rounded-full transition-all duration-300"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -444,38 +452,38 @@ function App() {
 
         {/* Metadata Display */}
         {spriteMetadata && (
-          <div className="bg-white rounded-lg shadow-md p-6 mt-6">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
-              <Settings className="mr-2" size={20} />
+          <div className="backdrop-blur-md bg-black/40 border border-white/10 rounded-[24px] p-6 mt-6 shadow-xl">
+            <h3 className="text-lg font-medium text-white mb-4 flex items-center">
+              <Settings className="mr-2 text-[#6652ff]" size={20} />
               Sprite Information
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <h4 className="font-medium text-gray-700 mb-1">Original Video</h4>
-                <p className="text-gray-600">{spriteMetadata.originalVideo.name}</p>
-                <p className="text-gray-500 text-xs">{(spriteMetadata.originalVideo.size / 1024 / 1024).toFixed(2)} MB</p>
+              <div className="bg-white/5 border border-white/10 p-4 rounded-[16px]">
+                <h4 className="font-medium text-white mb-2">Original Video</h4>
+                <p className="text-white/80">{spriteMetadata.originalVideo.name}</p>
+                <p className="text-[#6652ff] text-xs mt-1">{(spriteMetadata.originalVideo.size / 1024 / 1024).toFixed(2)} MB</p>
               </div>
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <h4 className="font-medium text-gray-700 mb-1">Frames</h4>
-                <p className="text-gray-600">{spriteMetadata.output.totalFrames} frames</p>
-                <p className="text-gray-500 text-xs">{(spriteMetadata.output.totalSize / 1024 / 1024).toFixed(2)} MB total</p>
+              <div className="bg-white/5 border border-white/10 p-4 rounded-[16px]">
+                <h4 className="font-medium text-white mb-2">Frames</h4>
+                <p className="text-white/80">{spriteMetadata.output.totalFrames} frames</p>
+                <p className="text-[#6652ff] text-xs mt-1">{(spriteMetadata.output.totalSize / 1024 / 1024).toFixed(2)} MB total</p>
               </div>
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <h4 className="font-medium text-gray-700 mb-1">Dimensions</h4>
-                <p className="text-gray-600">
+              <div className="bg-white/5 border border-white/10 p-4 rounded-[16px]">
+                <h4 className="font-medium text-white mb-2">Dimensions</h4>
+                <p className="text-white/80">
                   {spriteMetadata.output.dimensions ? 
                     `${spriteMetadata.output.dimensions.width} × ${spriteMetadata.output.dimensions.height}` : 
                     'Unknown'}
                 </p>
-                <p className="text-gray-500 text-xs">Scale: {spriteMetadata.processing.scale}%</p>
+                <p className="text-[#6652ff] text-xs mt-1">Scale: {spriteMetadata.processing.scale}%</p>
               </div>
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <h4 className="font-medium text-gray-700 mb-1">Quality</h4>
-                <p className="text-gray-600">WebP {spriteMetadata.processing.webpQuality}%</p>
+              <div className="bg-white/5 border border-white/10 p-4 rounded-[16px]">
+                <h4 className="font-medium text-white mb-2">Quality</h4>
+                <p className="text-white/80">WebP {spriteMetadata.processing.webpQuality}%</p>
               </div>
-              <div className="bg-gray-50 p-3 rounded-lg">
-                <h4 className="font-medium text-gray-700 mb-1">Processed</h4>
-                <p className="text-gray-600">{new Date(spriteMetadata.processing.processedAt).toLocaleString()}</p>
+              <div className="bg-white/5 border border-white/10 p-4 rounded-[16px] md:col-span-2 lg:col-span-1">
+                <h4 className="font-medium text-white mb-2">Processed</h4>
+                <p className="text-white/80 text-xs">{new Date(spriteMetadata.processing.processedAt).toLocaleString()}</p>
               </div>
             </div>
           </div>
@@ -483,23 +491,23 @@ function App() {
 
         {/* Results */}
         {processedFiles.length > 0 && (
-          <div className="bg-white rounded-lg shadow-md p-6 mt-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-800 flex items-center">
-                <Image className="mr-2" size={20} />
+          <div className="backdrop-blur-md bg-black/40 border border-white/10 rounded-[24px] p-6 mt-6 shadow-xl">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-lg font-medium text-white flex items-center">
+                <Image className="mr-2 text-[#6652ff]" size={20} />
                 Processed Frames ({processedFiles.length})
               </h3>
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <button
                   onClick={downloadAsZip}
-                  className="flex items-center px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors"
+                  className="flex items-center px-6 py-3 bg-[#6652ff] text-white rounded-[100px] hover:bg-[#5541e6] transition-all duration-300 backdrop-blur-md font-medium"
                 >
                   <Archive className="mr-2" size={16} />
                   Download as ZIP
                 </button>
                 <button
                   onClick={downloadAll}
-                  className="flex items-center px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+                  className="flex items-center px-6 py-3 bg-white/10 text-white rounded-[100px] hover:bg-white/20 border border-white/20 transition-all duration-300 backdrop-blur-md font-medium"
                 >
                   <Download className="mr-2" size={16} />
                   Download All
@@ -512,18 +520,18 @@ function App() {
                   <img
                     src={file.url}
                     alt={file.name}
-                    className="w-full h-20 object-cover rounded-lg border border-gray-200 group-hover:border-blue-500 transition-colors"
+                    className="w-full h-20 object-cover rounded-[12px] border border-white/10 group-hover:border-[#6652ff]/50 transition-all duration-300"
                   />
-                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 rounded-lg transition-opacity flex items-center justify-center">
+                  <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 rounded-[12px] transition-all duration-300 flex items-center justify-center">
                     <a
                       href={file.url}
                       download={file.name}
-                      className="opacity-0 group-hover:opacity-100 p-2 bg-white rounded-full shadow-md hover:bg-gray-50 transition-all"
+                      className="opacity-0 group-hover:opacity-100 p-2 bg-[#6652ff] text-white rounded-full shadow-lg hover:bg-[#5541e6] transition-all duration-300"
                     >
                       <Download size={16} />
                     </a>
                   </div>
-                  <p className="text-xs text-gray-500 mt-1 truncate">{file.name}</p>
+                  <p className="text-xs text-white/60 mt-2 truncate">{file.name}</p>
                 </div>
               ))}
             </div>
@@ -531,8 +539,23 @@ function App() {
         )}
 
         {/* Footer */}
-        <div className="text-center mt-8 text-gray-500 text-sm">
-          <p>All processing happens in your browser. No files are uploaded to any server.</p>
+        <div className="text-center mt-12 space-y-4">
+          <p className="text-white/60 text-sm">
+            All processing happens in your browser. No files are uploaded to any server.
+          </p>
+          <div className="flex items-center justify-center gap-2 text-white/80">
+            <span className="text-sm">Made with</span>
+            <span className="text-red-400 text-lg">❤️</span>
+            <span className="text-sm">by</span>
+            <a 
+              href="https://fueled.com" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-[#6652ff] hover:text-[#5541e6] font-medium transition-colors duration-200"
+            >
+              fueled
+            </a>
+          </div>
         </div>
       </div>
     </div>

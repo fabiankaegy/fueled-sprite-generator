@@ -1,6 +1,6 @@
-# Sprites Web App - Video Frame Processor
+# Sprites - Video Frame Processor
 
-A modern React-based web application that processes videos into optimized WebP frame sequences, running entirely in your browser using WebAssembly.
+A modern React-based web application that processes videos into optimized WebP frame sequences, running entirely in your browser using WebAssembly. Built with Fueled's signature dark design and powered by cutting-edge web technologies.
 
 ## Features
 
@@ -10,7 +10,8 @@ A modern React-based web application that processes videos into optimized WebP f
 - 📤 **Drag & Drop Upload**: Easy video file selection with drag-and-drop interface
 - 📊 **Real-time Progress**: Live progress tracking during processing
 - 💾 **Flexible Downloads**: Download all frames individually or as a convenient ZIP archive
-- 🎨 **Modern UI**: Beautiful, responsive interface built with Tailwind CSS
+- 🎨 **Fueled Design**: Beautiful dark theme with purple accents matching fueled.com branding
+- 🪟 **Glass-morphism UI**: Modern interface with backdrop blur effects and gradients  
 - 🚀 **Vercel Ready**: Optimized for deployment on Vercel
 
 ## Supported Formats
