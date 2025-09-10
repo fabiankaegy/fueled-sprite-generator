@@ -136,7 +136,8 @@ function App() {
             
             // Read the WebP file and create blob URL
             const webpData = await ffmpeg.readFile(webpName);
-            const webpBlob = new Blob([webpData], { type: 'image/webp' });
+            const uint8Array = Uint8Array.from(webpData as Uint8Array);
+            const webpBlob = new Blob([uint8Array], { type: 'image/webp' });
             const webpUrl = URL.createObjectURL(webpBlob);
             
             // Get dimensions from first frame
